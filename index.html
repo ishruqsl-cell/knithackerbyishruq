@@ -148,12 +148,12 @@ function saveConfigFromSettings(){$('supabaseUrl').value=$('settingsSupabaseUrl'
 async function testConnection(){if(!initClient()){toast('Enter your Supabase URL and key first.');return}const {error}=await supabaseClient.from('styles').select('style_code').limit(1);if(error){toast('Connection test failed: '+error.message)}else{$('connectionStatus').textContent='Connected';$('connectionStatus').className='status returned';toast('Supabase connection successful.')}}
 async function boot(){if(!initClient()){showConfig();return}await enterApp()}
 async function enterApp(){$('setupView').style.display='none';$('appView').style.display='grid';$('settingsSupabaseUrl').value=config().url;$('settingsSupabaseKey').value=config().key;await loadData();applyPermissions();}
-function applyPermissions(){document.querySelectorAll('.editor-only').forEach(el=>el.style.display='');$('accountInfo').innerHTML='No-login mode is active. Anyone with website access may be able to edit records.';}
+function applyPermissions(){document.querySelectorAll('.editor-only').forEach(el=>el.style.display='');const info=$('accountInfo');if(info)info.textContent='No-login mode is active. Anyone with website access may be able to edit records.';}
 async function loadData(){if(!supabaseClient)return;const [t,c]=await Promise.all([supabaseClient.from('supply_chain_records').select('*').order('sent_date',{ascending:false}),supabaseClient.from('consumption_records').select('*').order('created_at',{ascending:false}).limit(50)]);if(t.error)toast('Tracking load: '+t.error.message);else tracking=t.data||[];if(c.error)toast('Consumption load: '+c.error.message);else calculations=c.data||[];renderAll();}
 function canEdit(){return true}
 function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumbName').textContent=({dashboard:'Dashboard',calculator:'Consumption Calculator',tracking:'Supply Chain Tracker',reports:'Reports & Export',settings:'Settings'})[page];}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-$('signOutBtn').onclick=async()=>{await supabaseClient.auth.signOut();};
+const signOutButton=$('signOutBtn');if(signOutButton)signOutButton.onclick=async()=>{await supabaseClient.auth.signOut();};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function days(r){const start=new Date(r.sent_date+'T00:00:00'),end=r.returned_date?new Date(r.returned_date+'T00:00:00'):new Date();return Math.max(0,Math.floor((end-start)/86400000))}
 function isOverdue(r){return r.status==='pending'&&days(r)>7}
